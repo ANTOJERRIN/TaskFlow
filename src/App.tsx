@@ -254,9 +254,16 @@ export default function App({ onSignOut, isSigningOut }: {
     );
     try {
       const updated = await taskService.toggleTask(id);
-      setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)));
+      setTasks((prev) =>
+        prev.map((t) => (t.id === id ? { ...t, completed: updated.completed } : t))
+      );
     } catch (error) {
-      setTasks(previous);
+      const before = previous.find((task) => task.id === id);
+      if (before) {
+        setTasks((prev) => prev.map((t) =>
+          t.id === id ? { ...t, completed: before.completed } : t
+        ));
+      }
       const msg =
         error instanceof TaskApiError ? error.message : 'Failed to update task status.';
       showToast(msg, 'error');
@@ -264,24 +271,12 @@ export default function App({ onSignOut, isSigningOut }: {
   }
 
   async function handleCyclePriority(task: Task) {
-    const next = nextPriority(task.priority);
-    const previous = tasks;
-    setTasks((prev) =>
-      prev.map((t) => (t.id === task.id ? { ...t, priority: next } : t))
-    );
     try {
-      const updated = await taskService.updateTask(task.id, {
-        title: task.title,
-        description: task.description,
-        dueDate: task.dueDate,
-        completed: task.completed,
-        priority: next,
-        project: task.project,
-        tags: task.tags,
-      });
-      setTasks((prev) => prev.map((t) => (t.id === task.id ? updated : t)));
+      const updated = await taskService.setTaskPriority(task.id, nextPriority(task.priority));
+      setTasks((prev) =>
+        prev.map((t) => (t.id === task.id ? { ...t, priority: updated.priority } : t))
+      );
     } catch (error) {
-      setTasks(previous);
       const msg =
         error instanceof TaskApiError ? error.message : 'Failed to update priority.';
       showToast(msg, 'error');

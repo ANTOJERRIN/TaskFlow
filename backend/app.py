@@ -169,6 +169,18 @@ def create_app():
             )
         return jsonify(serialize_task(task))
 
+    @app.patch("/api/tasks/<task_id>/priority")
+    def set_task_priority(task_id):
+        priority = json_body().get("priority")
+        if priority not in ("low", "medium", "high"):
+            abort(400, "Choose low, medium, or high priority.")
+        with transaction(task_owner=g.user["id"]) as cursor:
+            task = find_task(cursor, task_id)
+            cursor.execute("UPDATE tasks SET priority = %s WHERE id = %s AND user_id = %s",
+                           (priority, task_id, g.user["id"]))
+            task["priority"] = priority
+        return jsonify(serialize_task(task))
+
     @app.patch("/api/tasks/<task_id>/toggle")
     def toggle_task(task_id):
         with transaction(task_owner=g.user["id"]) as cursor:

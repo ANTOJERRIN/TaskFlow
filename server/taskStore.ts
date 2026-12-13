@@ -134,12 +134,12 @@ export function createFileTaskStore(dataDir: string) {
     return next[0];
   }
 
-  function update(id: string, input: UpdateTaskInput): Task {
+  function update(id: string, input: Partial<UpdateTaskInput>, requireTitle = true): Task {
     if (!id || typeof id !== 'string' || id.length > 100) {
       throw new StoreValidationError('Invalid task identifier.', 400);
     }
-    const validation = validateTaskTitle(input?.title);
-    if (!validation.valid) {
+    const validation = requireTitle ? validateTaskTitle(input?.title) : null;
+    if (validation && !validation.valid) {
       throw new StoreValidationError(validation.error ?? 'Task title cannot be empty.', 400);
     }
 
@@ -152,7 +152,7 @@ export function createFileTaskStore(dataDir: string) {
     const existing = tasks[index];
     const updated: Task = {
       ...existing,
-      title: validation.trimmed,
+      title: validation?.trimmed ?? existing.title,
       description:
         typeof input.description === 'string'
           ? input.description.trim().slice(0, MAX_DESCRIPTION_LENGTH)

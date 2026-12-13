@@ -86,6 +86,19 @@ export function createApp(dataDir: string = path.resolve(process.cwd(), 'data'))
     }
   });
 
+  app.patch('/api/tasks/:id/priority', (req, res, next) => {
+    const priority = req.body?.priority;
+    if (priority !== 'low' && priority !== 'medium' && priority !== 'high') {
+      res.status(400).json({ error: 'Choose low, medium, or high priority.' });
+      return;
+    }
+    try {
+      res.json(store.update(req.params.id, { priority }, false));
+    } catch (error) {
+      next(error);
+    }
+  });
+
   app.patch('/api/tasks/:id/toggle', (req, res, next) => {
     try {
       const updated = store.toggle(req.params.id);

@@ -48,5 +48,6 @@ After deployment, open the service URL, create an account, and verify that a tas
 | POST | `/api/tasks` | Create a task |
 | PUT | `/api/tasks/<id>` | Update a task |
 | PATCH | `/api/tasks/<id>/toggle` | Toggle completion |
+| PATCH | `/api/tasks/<id>/priority` | Update only the task priority |
 | PATCH | `/api/tasks/reorder` | Reorder using an `orderedIds` array |
 | DELETE | `/api/tasks/<id>` | Delete a task |
