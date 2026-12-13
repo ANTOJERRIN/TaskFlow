@@ -64,6 +64,11 @@ test('createFileTaskStore supports full CRUD, validation, reorder, and empty per
 
     const toggled = store.toggle(created.id);
     assert.equal(toggled.completed, true);
+
+    const reprioritized = store.update(created.id, { priority: 'medium' }, false);
+    assert.equal(reprioritized.priority, 'medium');
+    assert.equal(reprioritized.completed, true);
+    assert.equal(reprioritized.title, toggled.title);
     assert.equal(store.list('done').some((t) => t.id === created.id), true);
 
     const updated = store.update(created.id, {

@@ -2,6 +2,7 @@ import type {
   CreateTaskInput,
   Task,
   TaskFilter,
+  TaskPriority,
   UpdateTaskInput,
 } from '../types/task';
 
@@ -99,6 +100,13 @@ export function createTaskService(endpoint: string = getTasksEndpoint()) {
     });
   }
 
+  async function setTaskPriority(id: string, priority: TaskPriority): Promise<Task> {
+    return requestJson<Task>(`${endpoint}/${encodeURIComponent(id)}/priority`, {
+      method: 'PATCH',
+      body: JSON.stringify({ priority }),
+    });
+  }
+
   async function toggleTask(id: string): Promise<Task> {
     return requestJson<Task>(`${endpoint}/${encodeURIComponent(id)}/toggle`, {
       method: 'PATCH',
@@ -122,6 +130,7 @@ export function createTaskService(endpoint: string = getTasksEndpoint()) {
     getTasks,
     createTask,
     updateTask,
+    setTaskPriority,
     toggleTask,
     reorderTasks,
     deleteTask,
