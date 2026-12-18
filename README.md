@@ -51,3 +51,8 @@ After deployment, open the service URL, create an account, and verify that a tas
 | PATCH | `/api/tasks/<id>/priority` | Update only the task priority |
 | PATCH | `/api/tasks/reorder` | Reorder using an `orderedIds` array |
 | DELETE | `/api/tasks/<id>` | Delete a task |
+
+
+## Contributors
+
+- OpenAI Codex — contributed to the code in collaboration with the project owner.
