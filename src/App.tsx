@@ -21,6 +21,7 @@ import type {
 } from './types/task';
 import {
   filterTasksByView,
+  searchTasks,
   formatHeaderDate,
   formatIsoDateLocal,
   getCompletionPercentage,
@@ -75,6 +76,7 @@ export default function App({ onSignOut, isSigningOut }: {
   const [isModalSaving, setIsModalSaving] = useState(false);
   const [isClearingDone, setIsClearingDone] = useState(false);
 
+  const [searchQuery, setSearchQuery] = useState('');
   const [activeView, setActiveView] = useState<SidebarView>('all');
   const [selectedProject, setSelectedProject] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<TaskFilter>('all');
@@ -176,6 +178,7 @@ export default function App({ onSignOut, isSigningOut }: {
   }
 
   function handleResetFilters() {
+    setSearchQuery('');
     setSelectedProject(null);
     setActiveView('all');
     setStatusFilter('all');
@@ -184,10 +187,12 @@ export default function App({ onSignOut, isSigningOut }: {
 
   const sidebarCounts = useMemo(() => getSidebarCounts(tasks), [tasks]);
 
+  const searchedTasks = useMemo(() => searchTasks(tasks, searchQuery), [tasks, searchQuery]);
+
   const scopedTasksForStatusCounts = useMemo(
     () =>
-      filterTasksByView(tasks, activeView, selectedProject, priorityFilter, 'all'),
-    [tasks, activeView, selectedProject, priorityFilter]
+      filterTasksByView(searchedTasks, activeView, selectedProject, priorityFilter, 'all'),
+    [searchedTasks, activeView, selectedProject, priorityFilter]
   );
 
   const statusCounts = useMemo(
@@ -198,13 +203,13 @@ export default function App({ onSignOut, isSigningOut }: {
   const visibleTasks = useMemo(
     () =>
       filterTasksByView(
-        tasks,
+        searchedTasks,
         activeView,
         selectedProject,
         priorityFilter,
         statusFilter
       ),
-    [tasks, activeView, selectedProject, priorityFilter, statusFilter]
+    [searchedTasks, activeView, selectedProject, priorityFilter, statusFilter]
   );
 
   const overallCounts = useMemo(() => getTaskCounts(tasks), [tasks]);
@@ -498,6 +503,16 @@ export default function App({ onSignOut, isSigningOut }: {
               onAddTask={handleQuickAdd}
             />
 
+            <div className="flex items-center gap-3 mb-3">
+              <label htmlFor="task-search" className="sr-only">Search tasks</label>
+              <input id="task-search" type="search" value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Search tasks, notes, projects or tags"
+                className="w-full rounded-lg border border-[var(--tf-border)] bg-[var(--tf-surface)] px-3 py-2 text-[var(--tf-ink)]" />
+              {searchQuery && <button type="button" onClick={() => setSearchQuery('')}
+                className="shrink-0 text-[var(--tf-ink-secondary)]">Clear search</button>}
+            </div>
+
             <FilterTabs
               activeFilter={statusFilter}
               priorityFilter={priorityFilter}
@@ -529,6 +544,10 @@ export default function App({ onSignOut, isSigningOut }: {
                     <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Retry</span>
                   </button>
+                </div>
+              ) : searchQuery.trim() && visibleTasks.length === 0 ? (
+                <div className="p-8 text-center" role="status">
+                  No tasks match this search and the selected filters.
                 </div>
               ) : visibleTasks.length > 0 ? (
                 <ul className="divide-y divide-[var(--tf-divider)]">

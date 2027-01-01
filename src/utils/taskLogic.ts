@@ -415,3 +415,13 @@ export function createSeedTasks(todayIso: string = formatIsoDateLocal(new Date()
     },
   ];
 }
+
+export function searchTasks(tasks: Task[], query: string): Task[] {
+  const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  if (terms.length === 0) return tasks;
+  return tasks.filter((task) => {
+    const text = [task.title, task.description, task.project, ...task.tags]
+      .join(' ').toLocaleLowerCase();
+    return terms.every((term) => text.includes(term));
+  });
+}

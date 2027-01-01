@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createSeedTasks,
+  searchTasks,
   filterTasks,
   filterTasksByView,
   getCompletionPercentage,
@@ -134,4 +135,15 @@ test('resolveInitialTheme honors saved preference and falls back to system prefe
   assert.equal(resolveInitialTheme('light', true), 'light');
   assert.equal(resolveInitialTheme(null, true), 'dark');
   assert.equal(resolveInitialTheme(null, false), 'light');
+});
+
+test('searchTasks matches words across fields and preserves task order', () => {
+  const tasks = createSeedTasks();
+  const selected = { ...tasks[0], title: 'Ship Search', description: 'Keyboard support',
+    project: 'Product', tags: ['Accessibility'] };
+  const other = { ...selected, id: 'other', tags: ['backend'] };
+  assert.deepEqual(searchTasks([selected, other], '  SEARCH accessibility '), [selected]);
+  assert.deepEqual(searchTasks([selected], 'keyboard product'), [selected]);
+  assert.deepEqual(searchTasks([selected], 'missing'), []);
+  assert.equal(searchTasks(tasks, '  '), tasks);
 });
